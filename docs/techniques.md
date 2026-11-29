@@ -393,3 +393,118 @@ which reduces the output, for a larger one. The [implicit targets](implicit.md)
 page describes both methods. You can inspect the reading directly with
 `function_kinds`, `recommend_form`, `recommend_block_forms`, `recommend_method`,
 and `recommend_implicit_form`.
+
+## Model selection
+
+The automatic strategy reads the target and recommends a form. `select` instead
+compares forms by their held-out error. You state the structure that the
+surrogate must have, and `select` returns the surrogate with the lowest error
+among the forms and settings that have it.
+
+`Requirements` holds the limits. Each of `convex`, `piecewise_linear`, `smooth`
+and `exportable` removes the forms that do not guarantee that property, and
+`max_cost` limits the [structure cost](terminology.md#structure-cost). At least
+one limit is required, because `select` exists to choose inside a stated
+structure.
+
+| Form | Convex | Piecewise linear | Smooth | Exportable |
+| --- | --- | --- | --- | --- |
+| `Affine` | yes | yes | yes | no |
+| `ChebyshevPolynomial` | no | no | yes | no |
+| `Grid` | no | no | no | yes |
+| `MaxAffineForm` | yes | yes | no | yes |
+| `DifferenceOfMaxAffineForm` | no | yes | no | yes |
+| `NetworkForm` | no | no | yes | no |
+| `ConvexNetworkForm` | yes | yes | no | yes |
+| `ReluNetworkForm` | no | yes | no | yes |
+
+A form is exportable when `export` converts it to arrays. The `form_cost`
+function returns the structure cost that a form has before it is fitted, so you
+can check a limit without a fit.
+
+<!-- name: test_techniques_select -->
+```python
+import jax.numpy as jnp
+import surreax as sx
+
+
+def target(x):
+    return jnp.array([x[0] ** 2 * jnp.sin(2 * x[1])])
+
+
+domain = sx.box([-1.0, -1.0], [1.0, 1.0])
+requirements = sx.Requirements(smooth=True, max_cost=12)
+selection = sx.select(target, domain, requirements, samples=128, worst_case_starts=0)
+
+# The selected surrogate is an ordinary fitted surrogate inside the cost limit.
+assert selection.surrogate.report.structure_cost <= 12
+assert selection.best.cost <= 12
+
+# Each trial is one candidate with its score, so the trade of error and cost is visible.
+costs = [trial.cost for trial in selection.pareto_front()]
+assert costs == sorted(costs)
+```
+
+### Held-out scores
+
+The `holdout` fraction of the samples is set aside for the error report, and
+`select` never reads it. The remaining points are split into `folds` parts. A
+candidate is fitted on all parts but one and measured on the part that is left
+out. The score is the root mean square error over the parts, in normalized
+outputs.
+
+A score of one is as large as the spread of the target. Each score has a
+standard error from the spread between the parts. The score reads values only,
+so the derivative error appears in the report of the result.
+
+### Linear forms
+
+A linear form needs no search, because its score has a closed form. A dense fit
+is scored by the [leave-one-out error](terminology.md#leave-one-out-error) for
+six ridge values from one decomposition of the feature matrix. The polynomial
+has every degree from two up to `max_degree`. When the target is a polynomial of
+known degree, the search stops at that degree.
+
+A polynomial with more terms than `max_cost` or than half of the points that one
+fold trains on has no dense fit. It is fitted by [matching
+pursuit](terminology.md#sparse-basis) instead, with a budget of one, two, four
+terms and so on up to the limit. One pursuit per fold gives the scores of all
+budgets. A grid has no sparse fit, so a grid with too many nodes is not a
+candidate.
+
+### Iterative forms
+
+The max-affine, difference-of-max-affine and network forms have settings such as
+the number of pieces, the width and the learning rate. Each form family has a
+search space, and a setting that breaks `max_cost` is not in it. The search of
+one family runs in two phases.
+
+1. [Successive halving](terminology.md#successive-halving) fits many settings
+   with a third of the optimizer steps and one random start. It keeps the best
+   third.
+2. A [Gaussian
+   process](terminology.md#gaussian-process-and-expected-improvement) models the
+   error of the full fits over the settings. Each new fit is at the setting with
+   the largest expected improvement.
+
+The family runs `max(3, budget // families)` full fits, where `families` is the
+number of families that the requirements allow. The search is deterministic for
+a given `seed`.
+
+### Options
+
+- `derivative_weights` lists the weights of the derivative term to try. The
+  default is a fit on values only.
+- `one_standard_error` returns the cheapest candidate whose error is within one
+  standard error of the best, instead of the best one.
+- `Requirements(forms=...)` compares the forms that you name. Selection fits
+  each of them as given and searches only the ridge of a linear form. The
+  properties of the requirements do not filter these forms.
+- `reduce_inputs` and `reduce_outputs` apply the same reductions to every
+  candidate and to the final fit.
+
+The `Selection` that `select` returns has the fitted `surrogate`, the `best`
+trial, all `trials`, and `pareto_front`. The `surrogate` is fitted again with
+the selected settings, and its report is measured on the points that selection
+never read.
+

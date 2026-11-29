@@ -82,6 +82,11 @@ picks the form, its polynomial degree, the reductions, and the sparse budget
 from the target itself. The report separates value, derivative, and projection
 error, searches the worst case over the domain, and gives the structure cost.
 
+`select` compares forms and settings by cross-validated error and returns the best
+one that has the structure you require, such as convexity or a limit on the
+structure cost. Linear forms use closed-form scores. The other forms use
+successive halving and a Gaussian process.
+
 It also fits implicit targets given as a residual `g(x, y)`. The methods are the
 inverse map, a direct sparse Newton solve with output reduction, a linear
 reduced-order model, and a manifold learned from the residual alone.

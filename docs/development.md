@@ -44,7 +44,11 @@ tests.
   The two ReLU network forms are in `forms/relu_network.py`, and `export` turns
   the piecewise linear forms into arrays.
 - `api` holds `fit`, `fit_adaptive` and `fit_constrained`, and `composite` holds
-  `fit_separable`.
+  `fit_separable`. The module `pipeline` holds the two stages of `fit` that
+  selection calls again, `prepare_data` and `fit_model`.
+- `selection` holds `select`. The modules `requirements`, `search_space`,
+  `scoring` and `gaussian_process` hold the limits, the candidates, the
+  held-out scores and the model of the error.
 - `structure` reads the dependency structure from the Jacobian, `strategy` reads
   the function kind and recommends fit settings, and `degree` reads polynomial
   degrees from the jaxpr. `error_search` holds the worst-case search, and

@@ -88,7 +88,7 @@ and the physics-informed tools.
   solver can do with it.
 - [Fitting techniques](techniques.md) covers derivative supervision, dimension
   reduction, sparse bases, adaptive sampling, separable targets, equality
-  constraints, and automatic settings.
+  constraints, automatic settings, and model selection under structure requirements.
 - [Implicit targets](implicit.md) covers `fit_implicit`, the methods for large
   sparse systems, and the reduced-order models.
 - [Terminology](terminology.md) defines the terms used on these pages, such as

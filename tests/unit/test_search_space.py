@@ -186,4 +186,4 @@ def test_several_derivative_weights_add_a_dimension_that_picks_one() -> None:
         for s in search_spaces(sx.Requirements(convex=True), 2, 1, weights, 1e-8)
         if s.family == "max_affine"
     ]
-    assert pieces.build(pieces.decode([0.5, 0.5, 0.4])).derivative_weight == 0.1
+    assert pieces.build(pieces.decode([0.5, 0.4])).derivative_weight == 0.1

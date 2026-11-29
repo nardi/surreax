@@ -236,22 +236,26 @@ def search_spaces(
         spaces.append(SearchSpace(family, dimensions, build))
 
     def piece_space(
-        family: str, make: Callable[[int, float], Form], sample: Form, parts_per_piece: int
+        family: str,
+        make: Callable[[int, float], Form],
+        sample: Form,
+        parts_per_piece: int,
+        tune_rate: bool,
     ) -> None:
         if not requirements.allows_properties(sample):
             return
         high = largest_within(lambda pieces: parts_per_piece * pieces, 2, _MAXIMUM_PIECES, limit)
         if high < 2:
             return
-        dimensions = (
-            Dimension("pieces", 2, high, logarithmic=True, integer=True),
-            Dimension("learning_rate", 1e-3, 0.2, logarithmic=True),
-            *extra,
-        )
+        rate = (Dimension("learning_rate", 1e-3, 0.2, logarithmic=True),) if tune_rate else ()
+        dimensions = (Dimension("pieces", 2, high, logarithmic=True, integer=True), *rate, *extra)
 
         def build(values: tuple[float, ...]) -> Candidate:
-            (pieces, rate), weight = _split_weight(values, derivative_weights)
-            return candidate(make(int(pieces), rate), weight)
+            settings, weight = _split_weight(values, derivative_weights)
+            pieces = int(settings[0])
+            # The alternating fit of the max-affine form does not read a learning rate.
+            form = make(pieces, settings[1] if tune_rate else 0.05)
+            return candidate(form, weight)
 
         spaces.append(SearchSpace(family, dimensions, build))
 
@@ -260,12 +264,14 @@ def search_spaces(
         lambda pieces, rate: MaxAffineForm(pieces=pieces, learning_rate=rate),
         MaxAffineForm(pieces=2),
         1,
+        tune_rate=False,
     )
     piece_space(
         "difference_max_affine",
         lambda pieces, rate: DifferenceOfMaxAffineForm(pieces=pieces, learning_rate=rate),
         DifferenceOfMaxAffineForm(pieces=2),
         2,
+        tune_rate=True,
     )
     network_space(
         "network",

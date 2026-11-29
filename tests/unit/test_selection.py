@@ -292,3 +292,36 @@ def test_select_searches_a_piecewise_linear_family_inside_the_cost_limit() -> No
     assert isinstance(form, sx.MaxAffineForm)
     assert form.pieces == 2
     assert len(result.trials) == 1
+
+
+def test_search_gives_the_same_trials_for_the_same_seed() -> None:
+    def run() -> list[tuple[float, float, float]]:
+        trials = _search_trials(
+            _bowl_space(),
+            _bowl,
+            lambda candidate: 1,
+            sx.Requirements(smooth=True),
+            share=5,
+            seed=3,
+        )
+        return [
+            (trial.candidate.ridge, trial.candidate.derivative_weight, trial.fidelity)
+            for trial in trials
+        ]
+
+    assert run() == run()
+
+
+def test_prepared_data_leaves_the_last_points_for_the_report() -> None:
+    inputs = sx.sampling.sample(_DOMAIN, 64, seed=0)
+    data = prepare_data(
+        _cubic,
+        _DOMAIN,
+        inputs,
+        holdout=0.25,
+        reduce_inputs=None,
+        reduce_outputs=None,
+        with_jacobians=False,
+    )
+    assert data.normalized_inputs.shape[0] == 48
+    assert jnp.array_equal(data.holdout_inputs, inputs[48:])

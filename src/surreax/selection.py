@@ -295,8 +295,8 @@ def select(
     points. The `holdout` fraction of the samples is set aside and only the
     final error report reads it.
 
-    The `budget` is the number of full fits that the search of each iterative
-    form family uses, divided equally among the families that the requirements
+    The search of each iterative form family runs `max(3, budget // families)`
+    full fits, where `families` is the number of families that the requirements
     allow. The polynomial degree is searched up to `max_degree`, or up to the
     degree that the jaxpr of the target shows when that is lower. The
     `derivative_weights` are the weights of the Sobolev term that selection tries,

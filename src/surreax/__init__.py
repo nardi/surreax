@@ -91,7 +91,9 @@ from surreax.implicit import (
 )
 from surreax.reduction import active_subspace_inputs, pca_inputs, pca_outputs
 from surreax.report import ErrorReport
+from surreax.requirements import FormProperties, Requirements, form_cost, form_properties
 from surreax.sampling import Sampler
+from surreax.selection import Selection, Trial, select
 from surreax.sparse_solve import LinearSolver, residual_pattern
 from surreax.stencil import StencilResidual
 from surreax.strategy import (
@@ -131,6 +133,7 @@ __all__ = [
     "FittedSurrogate",
     "FoldReport",
     "Form",
+    "FormProperties",
     "Grid",
     "GridExport",
     "HyperReducedSolver",
@@ -157,11 +160,14 @@ __all__ = [
     "ReluNetwork",
     "ReluNetworkExport",
     "ReluNetworkForm",
+    "Requirements",
     "Residual",
     "Sampler",
+    "Selection",
     "StencilResidual",
     "Structure",
     "Target",
+    "Trial",
     "active_subspace_inputs",
     "analyze",
     "autoencoder_solver",
@@ -178,6 +184,8 @@ __all__ = [
     "fit_data",
     "fit_implicit",
     "fit_separable",
+    "form_cost",
+    "form_properties",
     "function_kinds",
     "hyper_reduce",
     "integer",
@@ -201,4 +209,5 @@ __all__ = [
     "refine",
     "residual_pattern",
     "root_find",
+    "select",
 ]

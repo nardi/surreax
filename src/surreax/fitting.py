@@ -110,6 +110,33 @@ def fit_linear_sobolev(
     return LinearModel(weights=_ridge_lstsq(stacked_design, stacked_targets, ridge), form=form)
 
 
+def pursuit_order(
+    design: Float[Array, "n f"],
+    targets: Float[Array, "n k"],
+    *,
+    terms: int,
+    ridge: float,
+) -> tuple[int, ...]:
+    """Choose basis terms one at a time by matching pursuit.
+
+    One shared order serves every output. Each step adds the feature with the
+    largest total correlation with the residual across outputs, refits the
+    active columns, and updates the residual. The first `b` entries of the order
+    are the active set of a pursuit with a budget of `b`.
+    """
+    budget = min(terms, design.shape[1])
+    residual = targets
+    active: list[int] = []
+    for _ in range(budget):
+        scores = jnp.sum(jnp.abs(design.T @ residual), axis=1)
+        scores = scores.at[jnp.array(active, dtype=int)].set(-jnp.inf)
+        active.append(int(jnp.argmax(scores)))
+        columns = design[:, jnp.array(active)]
+        coefficients = _ridge_lstsq(columns, targets, ridge)
+        residual = targets - columns @ coefficients.T
+    return tuple(active)
+
+
 def fit_linear_sparse(
     form: LinearForm,
     inputs: Float[Array, "n d"],
@@ -118,28 +145,10 @@ def fit_linear_sparse(
     terms: int,
     ridge: float,
 ) -> LinearModel:
-    """Fit keeping only `terms` basis functions, chosen by matching pursuit.
-
-    One shared active set serves every output. Each step adds the feature with
-    the largest total correlation with the residual across outputs, refits the
-    active columns, and updates the residual.
-    """
+    """Fit keeping only `terms` basis functions, chosen by `pursuit_order`."""
     design = jax.vmap(form.features)(inputs)
-    feature_count = design.shape[1]
-    output_count = targets.shape[1]
-    budget = min(terms, feature_count)
-
-    residual = targets
-    active: list[int] = []
-    coefficients = jnp.zeros((output_count, 0))
-    for _ in range(budget):
-        scores = jnp.sum(jnp.abs(design.T @ residual), axis=1)
-        scores = scores.at[jnp.array(active, dtype=int)].set(-jnp.inf)
-        active.append(int(jnp.argmax(scores)))
-        columns = design[:, jnp.array(active)]
-        coefficients = _ridge_lstsq(columns, targets, ridge)
-        residual = targets - columns @ coefficients.T
-
-    weights = jnp.zeros((output_count, feature_count), dtype=design.dtype)
-    weights = weights.at[:, jnp.array(active)].set(coefficients)
+    order = jnp.array(pursuit_order(design, targets, terms=terms, ridge=ridge))
+    coefficients = _ridge_lstsq(design[:, order], targets, ridge)
+    weights = jnp.zeros((targets.shape[1], design.shape[1]), dtype=design.dtype)
+    weights = weights.at[:, order].set(coefficients)
     return LinearModel(weights=weights, form=form)

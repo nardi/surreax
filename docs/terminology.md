@@ -271,6 +271,49 @@ $$
 
 See [equality constraints](techniques.md#equality-constraints).
 
+### Cross-validation
+
+The $N$ training points are split into $K$ folds. For each fold $j$ the model is
+fitted on the other folds, and $e_j$ is its mean squared error on fold $j$ in
+normalized outputs. The score is $\sqrt{\frac{1}{K} \sum_j e_j}$. Its standard
+error comes from the spread of the $e_j$ by the first-order relation between the
+error of a mean square and the error of its root. See [model
+selection](techniques.md#held-out-scores).
+
+### Leave-one-out error
+
+Cross-validation with one point per fold. For a ridge fit with feature matrix
+$\Phi$ and penalty $\lambda$, the hat matrix is $H = \Phi (\Phi^\top \Phi +
+\lambda I)^{-1} \Phi^\top$. The error at point $i$ of the fit without that point
+is $r_i / (1 - H_{ii})$, where $r_i$ is the residual of the fit on all points.
+One singular value decomposition of $\Phi$ gives $H$ for every $\lambda$. The
+formula does not apply to a sparse fit or to a fit with a derivative term. See
+[linear forms](techniques.md#linear-forms).
+
+### Successive halving
+
+A search that ranks many settings by a cheap fit and trains only the best ones
+fully. Here a cheap fit uses a third of the optimizer steps and one random
+start. The best third of the settings continues to a full fit. See [iterative
+forms](techniques.md#iterative-forms).
+
+### Gaussian process and expected improvement
+
+A Gaussian process with a Matérn 5/2 kernel models the logarithm of the error as
+a function of the settings in the unit cube. For a setting with posterior mean
+$\mu$ and standard deviation $\sigma$, and the lowest observed value $b$, the
+expected improvement is
+
+$$
+\mathrm{EI} = (b - \mu)\, \Phi(z) + \sigma\, \varphi(z),
+\qquad z = \frac{b - \mu}{\sigma},
+$$
+
+where $\Phi$ and $\varphi$ are the distribution function and the density of the
+standard normal distribution. The next fit is at the setting with the largest
+$\mathrm{EI}$. The kernel parameters follow from the marginal likelihood of the
+observations. The known standard error of each score enters as its noise.
+
 ## Piecewise linear forms
 
 ### Max-affine

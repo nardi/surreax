@@ -5,6 +5,9 @@ import jax.numpy as jnp
 import pytest
 
 import surreax as sx
+from surreax.degree import (
+    polynomial_degrees,
+)
 
 _SQUARE = sx.box([-1.0, -1.0], [1.0, 1.0])
 
@@ -21,6 +24,8 @@ def _custom_square_jvp(primals: tuple, tangents: tuple) -> tuple:
 
 
 def test_degrees_follow_the_polynomial_rules() -> None:
+    """Degrees follow the polynomial rules."""
+
     def target(x: jax.Array) -> jax.Array:
         return jnp.stack(
             [
@@ -38,10 +43,12 @@ def test_degrees_follow_the_polynomial_rules() -> None:
             ]
         )
 
-    assert sx.polynomial_degrees(target, _SQUARE) == (0, 1, 2, 3, 2, 2, 2, 3, 2, 2, 2)
+    assert polynomial_degrees(target, _SQUARE) == (0, 1, 2, 3, 2, 2, 2, 3, 2, 2, 2)
 
 
 def test_non_polynomial_operations_read_as_none() -> None:
+    """Non polynomial operations read as none."""
+
     def target(x: jax.Array) -> jax.Array:
         return jnp.stack(
             [
@@ -56,13 +63,15 @@ def test_non_polynomial_operations_read_as_none() -> None:
             ]
         )
 
-    degrees = sx.polynomial_degrees(target, _SQUARE)
+    degrees = polynomial_degrees(target, _SQUARE)
     assert degrees[:7] == (None,) * 7
     # A transcendental of a constant is a constant, so the last output is affine.
     assert degrees[7] == 1
 
 
 def test_degrees_read_the_flat_coordinates_of_the_domain() -> None:
+    """Degrees read the flat coordinates of the domain."""
+
     def target(inputs: dict[str, jax.Array]) -> jax.Array:
         return jnp.stack([inputs["x"][0] ** 2 * inputs["count"][0], inputs["rate"][0] ** 2])
 
@@ -75,10 +84,12 @@ def test_degrees_read_the_flat_coordinates_of_the_domain() -> None:
     )
     # The integer is held constant, and the square of a rate is not a polynomial
     # in its logarithm.
-    assert sx.polynomial_degrees(target, domain) == (2, None)
+    assert polynomial_degrees(target, domain) == (2, None)
 
 
 def test_a_cubic_target_is_fitted_exactly_without_a_degree() -> None:
+    """A cubic target is fitted exactly without a degree."""
+
     def target(x: jax.Array) -> jax.Array:
         return (x[0] ** 3 - x[0] * x[1] + 0.5)[None]
 
@@ -92,6 +103,8 @@ def test_a_cubic_target_is_fitted_exactly_without_a_degree() -> None:
 
 @pytest.mark.slow
 def test_a_smooth_non_polynomial_target_gets_a_searched_degree() -> None:
+    """A smooth non polynomial target gets a searched degree."""
+
     def target(x: jax.Array) -> jax.Array:
         return jnp.exp(x[0]) * jnp.cos(x[1])[None]
 
@@ -105,6 +118,7 @@ def test_a_smooth_non_polynomial_target_gets_a_searched_degree() -> None:
 
 @pytest.mark.slow
 def test_few_directions_and_correlated_outputs_get_reductions() -> None:
+    """Few directions and correlated outputs get reductions."""
     direction = jnp.linspace(0.1, 1.0, 10)
     other = jnp.cos(jnp.arange(10.0))
 
@@ -125,6 +139,8 @@ def test_few_directions_and_correlated_outputs_get_reductions() -> None:
 def test_a_large_basis_gets_a_sparse_budget() -> None:
     # Every input matters about equally, so no input reduction applies, and the
     # degree-three basis over twelve inputs outgrows the samples.
+    """A large basis gets a sparse budget."""
+
     def target(x: jax.Array) -> jax.Array:
         return (jnp.sum(x**3) + x[0] * x[1])[None]
 
@@ -138,6 +154,8 @@ def test_a_large_basis_gets_a_sparse_budget() -> None:
 
 
 def test_a_kinked_target_keeps_its_piecewise_form() -> None:
+    """A kinked target keeps its piecewise form."""
+
     def target(x: jax.Array) -> jax.Array:
         return jnp.abs(x[0] + x[1])[None]
 
@@ -148,6 +166,8 @@ def test_a_kinked_target_keeps_its_piecewise_form() -> None:
 
 @pytest.mark.parametrize("degree", [2, 4])
 def test_block_forms_take_the_block_degree(degree: int) -> None:
+    """Block forms take the block degree."""
+
     def target(x: jax.Array) -> jax.Array:
         return jnp.stack([x[0] ** degree, 2.0 * x[1]])
 

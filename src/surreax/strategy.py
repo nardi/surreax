@@ -36,6 +36,17 @@ from surreax.reduction import (
 )
 from surreax.structure import analyze
 
+__all__ = [
+    "FitSettings",
+    "function_kinds",
+    "linear_energy",
+    "recommend_block_forms",
+    "recommend_fit",
+    "recommend_form",
+    "residual_is_affine_in_unknown",
+]
+
+
 Target = Callable[[PyTree[Array]], PyTree[Array]]
 Residual = Callable[[Float[Array, " n"], Float[Array, " m"]], Float[Array, " m"]]
 

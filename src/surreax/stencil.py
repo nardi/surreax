@@ -16,6 +16,9 @@ import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Int
 
+__all__ = ["StencilResidual"]
+
+
 Entry = Callable[[Float[Array, " n"], Int[Array, ""], Float[Array, " w"]], Float[Array, ""]]
 """One residual entry from the input, the entry index, and its neighbor values."""
 

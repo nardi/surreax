@@ -21,6 +21,16 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, Float
 
+__all__ = [
+    "InputReducer",
+    "LinearReduction",
+    "OutputReducer",
+    "active_subspace_inputs",
+    "identity",
+    "pca_inputs",
+    "pca_outputs",
+]
+
 
 class LinearReduction(eqx.Module):
     """An affine encode into a reduced space and an affine decode out of it."""

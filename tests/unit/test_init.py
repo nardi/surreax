@@ -8,4 +8,5 @@ import surreax
 
 
 def test_package_imports() -> None:
+    """Package imports."""
     assert surreax.__doc__ is not None

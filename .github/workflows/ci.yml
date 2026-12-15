@@ -28,8 +28,16 @@ jobs:
       - name: Type check
         run: uv run ty check
 
+      - name: PresMod check
+        run: uv run presmod check
+
       - name: Test with branch coverage
         run: uv run pytest --cov --cov-branch --cov-report=term-missing
+
+      - name: PresMod check with coverage
+        run: |
+          uv run coverage json --show-contexts
+          uv run presmod check --coverage coverage.json
 
   docs:
     runs-on: ubuntu-latest

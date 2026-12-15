@@ -30,10 +30,16 @@ from jaxtyping import Array, Float
 
 from surreax.fitted import FittedSurrogate
 from surreax.fitting import LinearModel
-from surreax.forms.difference_max_affine import DifferenceOfMaxAffine
-from surreax.forms.grid import Grid
-from surreax.forms.max_affine import MaxAffine
-from surreax.forms.relu_network import ConvexNetwork, ReluNetwork
+from surreax.forms import ConvexNetwork, DifferenceOfMaxAffine, Grid, MaxAffine, ReluNetwork
+
+__all__ = [
+    "ConvexNetworkExport",
+    "DifferenceExport",
+    "GridExport",
+    "MaxAffineExport",
+    "ReluNetworkExport",
+    "export",
+]
 
 
 class MaxAffineExport(eqx.Module):

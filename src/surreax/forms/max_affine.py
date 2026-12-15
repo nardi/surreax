@@ -25,6 +25,12 @@ import optax
 import optimistix as optx
 from jaxtyping import Array, Float, Int, PRNGKeyArray
 
+__all__ = [
+    "MaxAffine",
+    "MaxAffineForm",
+    "fit_max_affine",
+]
+
 
 class MaxAffine(eqx.Module):
     """A fitted max-affine model, one convex piece set per output coordinate."""

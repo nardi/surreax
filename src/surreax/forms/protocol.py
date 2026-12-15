@@ -10,6 +10,13 @@ from typing import Protocol, runtime_checkable
 
 from jaxtyping import Array, Float
 
+from surreax.forms.difference_max_affine import DifferenceOfMaxAffineForm
+from surreax.forms.max_affine import MaxAffineForm
+from surreax.forms.network import NetworkForm
+from surreax.forms.relu_network import ConvexNetworkForm, ReluNetworkForm
+
+__all__ = ["Form", "LinearForm"]
+
 
 @runtime_checkable
 class LinearForm(Protocol):
@@ -18,3 +25,14 @@ class LinearForm(Protocol):
     def features(self, x: Float[Array, " d"]) -> Float[Array, " f"]:
         """Map one input to its feature vector."""
         ...
+
+
+Form = (
+    LinearForm
+    | MaxAffineForm
+    | DifferenceOfMaxAffineForm
+    | NetworkForm
+    | ConvexNetworkForm
+    | ReluNetworkForm
+)
+"""Every request `fit` accepts."""

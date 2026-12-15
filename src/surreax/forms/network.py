@@ -22,6 +22,14 @@ import optax
 import optimistix as optx
 from jaxtyping import Array, Float, PRNGKeyArray
 
+__all__ = [
+    "Network",
+    "NetworkForm",
+    "fit_network",
+    "parameter_count",
+]
+
+
 _ModelT = TypeVar("_ModelT", bound=eqx.Module)
 """A trainable network model."""
 

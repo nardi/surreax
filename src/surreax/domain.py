@@ -31,6 +31,26 @@ from jaxtyping import Array, Float, Int, PyTree
 
 from surreax.flatten import ravel, ravel_example
 
+__all__ = [
+    "Box",
+    "Categorical",
+    "DataDomain",
+    "Domain",
+    "Integer",
+    "LogRange",
+    "Normal",
+    "Product",
+    "box",
+    "box_from_data",
+    "categorical",
+    "coverage",
+    "domain_from_data",
+    "integer",
+    "log_range",
+    "normal",
+    "product",
+]
+
 
 @runtime_checkable
 class Domain(Protocol):

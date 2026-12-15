@@ -25,6 +25,14 @@ from jaxtyping import Array, Float, PyTree
 from surreax.flatten import Unraveler, ravel, ravel_example
 from surreax.report import ErrorReport
 
+__all__ = [
+    "CompletedSurrogate",
+    "Constraint",
+    "complete",
+    "constraint_residuals",
+]
+
+
 ConstraintFunction = Callable[[PyTree[Array], Float[Array, " k"]], Float[Array, " c"]]
 """An equation `h(x, y)` from an input and the flat output vector to its residual."""
 

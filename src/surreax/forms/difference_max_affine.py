@@ -19,7 +19,13 @@ import optax
 import optimistix as optx
 from jaxtyping import Array, Float, PRNGKeyArray
 
-from surreax.forms.max_affine import _alternating, _augment
+from surreax.forms import max_affine
+
+__all__ = [
+    "DifferenceOfMaxAffine",
+    "DifferenceOfMaxAffineForm",
+    "fit_difference_max_affine",
+]
 
 
 class DifferenceOfMaxAffine(eqx.Module):
@@ -81,7 +87,9 @@ def _fit_one_output(augmented, target, form, key, initial):
 
     def restart(restart_key):
         positive_key, negative_key = jax.random.split(restart_key)
-        positive = _alternating(augmented, target, form.pieces, form.iterations, positive_key)
+        positive = max_affine._alternating(
+            augmented, target, form.pieces, form.iterations, positive_key
+        )
         negative = 0.01 * jax.random.normal(negative_key, (form.pieces, augmented.shape[1]))
         return _refine(augmented, target, (positive, negative), form.learning_rate, form.steps)
 
@@ -123,7 +131,7 @@ def fit_difference_max_affine(
     An `initial` model seeds an extra candidate per output, so a refit reuses a
     previous fit.
     """
-    augmented = _augment(inputs)
+    augmented = max_affine._augment(inputs)
     output_keys = jax.random.split(key, targets.shape[1])
     parts = _as_parts(initial)
     if parts is None:

@@ -9,6 +9,8 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+__all__ = ["Affine"]
+
 
 class Affine(eqx.Module):
     """A form whose features are the input augmented with a constant."""

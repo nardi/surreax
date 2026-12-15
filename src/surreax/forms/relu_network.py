@@ -28,7 +28,16 @@ import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float, PRNGKeyArray
 
-from surreax.forms.network import _ModelT, minimize_squared_error
+from surreax.forms import network
+
+__all__ = [
+    "ConvexNetwork",
+    "ConvexNetworkForm",
+    "ReluNetwork",
+    "ReluNetworkForm",
+    "fit_convex_network",
+    "fit_relu_network",
+]
 
 
 class ConvexNetwork(eqx.Module):
@@ -120,8 +129,9 @@ def _initial_convex_network(
 
 
 def _best_of_restarts(
-    starts: list[_ModelT], train: Callable[[_ModelT], tuple[_ModelT, Float[Array, ""]]]
-) -> _ModelT:
+    starts: list[network._ModelT],
+    train: Callable[[network._ModelT], tuple[network._ModelT, Float[Array, ""]]],
+) -> network._ModelT:
     """Train every start and keep the model with the smallest final value loss."""
     trained = [train(start) for start in starts]
     losses = jnp.stack([loss for _, loss in trained])
@@ -148,7 +158,7 @@ def fit_convex_network(
     starts = [_initial_convex_network(form, inputs.shape[1], targets.shape[1], k) for k in keys]
 
     def train(start: ConvexNetwork):
-        return minimize_squared_error(
+        return network.minimize_squared_error(
             start,
             inputs,
             targets,
@@ -196,7 +206,7 @@ def fit_relu_network(
     ]
 
     def train(start: ReluNetwork):
-        return minimize_squared_error(
+        return network.minimize_squared_error(
             start,
             inputs,
             targets,

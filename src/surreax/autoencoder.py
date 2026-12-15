@@ -36,6 +36,17 @@ from surreax.fitted import FittedSurrogate
 from surreax.report import ErrorReport
 from surreax.sparse_solve import LinearSolver
 
+__all__ = [
+    "Autoencoder",
+    "AutoencoderSolve",
+    "AutoencoderSolver",
+    "DecodedSurrogate",
+    "LatentGuess",
+    "least_squares_latent",
+    "train_autoencoder",
+]
+
+
 Residual = Callable[[Float[Array, " n"], Float[Array, " m"]], Float[Array, " m"]]
 """A residual `g(x, y)`, from an input and an unknown to the residual vector."""
 

@@ -15,6 +15,13 @@ from scipy.stats import qmc
 
 from surreax.domain import Domain
 
+__all__ = [
+    "Sampler",
+    "sample",
+    "sobol_unit",
+]
+
+
 Sampler = Literal["sobol", "halton", "latin_hypercube"]
 """The sequence that places points in the unit hypercube."""
 

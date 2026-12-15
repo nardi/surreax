@@ -27,6 +27,13 @@ from surreax.domain import Domain
 from surreax.flatten import ravel
 from surreax.reduction import InputReducer, LinearReduction
 
+__all__ = [
+    "Structure",
+    "analyze",
+    "coupling_matrix",
+    "prune_inputs",
+]
+
 
 def coupling_matrix(jacobians: Float[Array, "s k d"]) -> Float[Array, "k d"]:
     """Average absolute Jacobian over the samples, an output-to-input coupling."""

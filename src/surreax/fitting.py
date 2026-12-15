@@ -28,7 +28,14 @@ import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
-from surreax.forms.protocol import LinearForm
+from surreax.forms import LinearForm
+
+__all__ = [
+    "LinearModel",
+    "fit_linear",
+    "fit_linear_sobolev",
+    "fit_linear_sparse",
+]
 
 
 class LinearModel(eqx.Module):

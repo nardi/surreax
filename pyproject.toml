@@ -38,6 +38,7 @@ dev = [
     "markdown-pytest>=0.4",
     "zensical>=0.1.0",
     "pyinstrument>=4.6",
+    "presmod>=0.1.0",
 ]
 
 [tool.ruff]
@@ -49,6 +50,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 # jaxtyping shape strings like `Float[Array, "n d"]` are not Python expressions,
 # so ruff misreads them as broken forward annotations.
 ignore = ["F722"]
+
+[tool.presmod]
+package = "surreax"
+test-root = "tests/unit"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "docs", "README.md"]

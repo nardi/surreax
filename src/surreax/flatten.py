@@ -10,6 +10,13 @@ from collections.abc import Callable
 from jax.flatten_util import ravel_pytree
 from jaxtyping import Array, Float, PyTree
 
+__all__ = [
+    "Unraveler",
+    "ravel",
+    "ravel_example",
+]
+
+
 Unraveler = Callable[[Float[Array, " k"]], PyTree[Array]]
 """Rebuild the original pytree from its flat vector."""
 

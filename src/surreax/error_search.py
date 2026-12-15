@@ -26,6 +26,11 @@ from jaxtyping import Array, Float, PRNGKeyArray, PyTree
 from surreax.domain import Domain
 from surreax.flatten import ravel
 
+__all__ = [
+    "high_error_points",
+    "worst_case",
+]
+
 
 @eqx.filter_jit
 def _search(

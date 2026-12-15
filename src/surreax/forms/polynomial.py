@@ -13,6 +13,8 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+__all__ = ["ChebyshevPolynomial"]
+
 
 def _exponents(dimension: int, degree: int) -> list[tuple[int, ...]]:
     """Every exponent tuple over `dimension` axes with total degree <= degree."""

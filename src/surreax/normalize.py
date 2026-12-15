@@ -10,6 +10,12 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+__all__ = [
+    "Normalizer",
+    "from_bounds",
+    "from_moments",
+]
+
 
 class Normalizer(eqx.Module):
     """An invertible per-coordinate affine map."""

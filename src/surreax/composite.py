@@ -28,6 +28,12 @@ from surreax.forms import Form
 from surreax.report import ErrorReport
 from surreax.structure import analyze
 
+__all__ = [
+    "CompositeSurrogate",
+    "fit_separable",
+]
+
+
 Target = Callable[[PyTree[Array]], PyTree[Array]]
 
 

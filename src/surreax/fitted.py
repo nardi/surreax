@@ -12,13 +12,12 @@ from jaxtyping import Array, Float, PyTree
 from surreax.domain import Domain, coverage
 from surreax.fitting import LinearModel
 from surreax.flatten import Unraveler
-from surreax.forms.difference_max_affine import DifferenceOfMaxAffine
-from surreax.forms.max_affine import MaxAffine
-from surreax.forms.network import Network
-from surreax.forms.relu_network import ConvexNetwork, ReluNetwork
+from surreax.forms import ConvexNetwork, DifferenceOfMaxAffine, MaxAffine, Network, ReluNetwork
 from surreax.normalize import Normalizer
 from surreax.reduction import LinearReduction
 from surreax.report import ErrorReport
+
+__all__ = ["FittedSurrogate"]
 
 
 class FittedSurrogate(eqx.Module):

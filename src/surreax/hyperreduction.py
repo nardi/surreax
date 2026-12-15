@@ -33,6 +33,14 @@ from surreax.domain import Domain
 from surreax.implicit import ReducedSolver
 from surreax.stencil import StencilResidual
 
+__all__ = [
+    "HyperReducedSolver",
+    "LinearDecoder",
+    "hyper_reduce",
+    "recommend_hyper_reduction",
+]
+
+
 Residual = Callable[[Float[Array, " n"], Float[Array, " m"]], Float[Array, " m"]]
 """A residual `g(x, y)`, from an input and an unknown to the residual vector."""
 

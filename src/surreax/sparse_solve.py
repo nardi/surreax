@@ -28,6 +28,13 @@ from jaxtyping import Array, Float, Int
 
 from surreax.stencil import StencilResidual
 
+__all__ = [
+    "LinearSolver",
+    "NewtonStep",
+    "residual_pattern",
+]
+
+
 Residual = Callable[[Float[Array, " n"], Float[Array, " m"]], Float[Array, " m"]]
 """A residual `g(x, y)`, from an input and an unknown to the residual vector."""
 

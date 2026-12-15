@@ -8,6 +8,12 @@ import jax.numpy as jnp
 import pytest
 
 import surreax as sx
+from surreax.completion import (
+    CompletedSurrogate,
+    Constraint,
+    complete,
+    constraint_residuals,
+)
 
 _DOMAIN = sx.box([0.5, 0.0], [2.0, 1.5])
 
@@ -40,13 +46,14 @@ def _held_out() -> jax.Array:
 
 @pytest.mark.slow
 def test_a_balance_holds_exactly_while_the_free_outputs_stay_put() -> None:
-    constraint = sx.Constraint(_balance, dependent=(2,))
+    """A balance holds exactly while the free outputs stay put."""
+    constraint = Constraint(_balance, dependent=(2,))
     form = sx.ChebyshevPolynomial(degree=3)
     completed = sx.fit_constrained(_balanced, _DOMAIN, constraint, form, samples=256)
     plain = sx.fit(_balanced, _DOMAIN, form, samples=256, worst_case_starts=0)
     points = _held_out()
-    assert float(jnp.max(sx.constraint_residuals(completed, constraint, points))) < 1e-5
-    assert float(jnp.max(sx.constraint_residuals(plain, constraint, points))) > 1e-4
+    assert float(jnp.max(constraint_residuals(completed, constraint, points))) < 1e-5
+    assert float(jnp.max(constraint_residuals(plain, constraint, points))) > 1e-4
     # The balance is affine in the dependent flow, so one Newton step solves it.
     assert completed.steps == 1
     free, base_free = jax.vmap(completed)(points)[:, :2], jax.vmap(completed.base)(points)[:, :2]
@@ -68,14 +75,15 @@ def _circle(x: jax.Array, y: jax.Array) -> jax.Array:
 @pytest.mark.parametrize(
     ("target", "constraint"),
     [
-        (_balanced, sx.Constraint(_balance, dependent=(2,))),
-        (_on_a_circle, sx.Constraint(_circle, dependent=(1,))),
+        (_balanced, Constraint(_balance, dependent=(2,))),
+        (_on_a_circle, Constraint(_circle, dependent=(1,))),
     ],
     ids=["affine", "nonlinear"],
 )
 def test_the_completed_jacobian_matches_finite_differences(
-    target: Callable[[jax.Array], jax.Array], constraint: sx.Constraint
+    target: Callable[[jax.Array], jax.Array], constraint: Constraint
 ) -> None:
+    """The completed jacobian matches finite differences."""
     domain = sx.box([0.5, 0.3], [2.0, 1.2])
     completed = sx.fit_constrained(
         target, domain, constraint, sx.ChebyshevPolynomial(degree=3), samples=128
@@ -93,19 +101,23 @@ def test_the_completed_jacobian_matches_finite_differences(
 
 @pytest.mark.slow
 def test_a_dependent_choice_the_constraint_does_not_fix_is_rejected() -> None:
+    """A dependent choice the constraint does not fix is rejected."""
+
     def partial_balance(x: jax.Array, y: jax.Array) -> jax.Array:
         return (y[0] + y[1] - x[0])[None]
 
     with pytest.raises(ValueError, match="singular"):
         sx.fit_constrained(
-            _balanced, _DOMAIN, sx.Constraint(partial_balance, dependent=(2,)), sx.Affine()
+            _balanced, _DOMAIN, Constraint(partial_balance, dependent=(2,)), sx.Affine()
         )
     with pytest.raises(ValueError, match="distinct"):
-        sx.fit_constrained(_balanced, _DOMAIN, sx.Constraint(_balance, dependent=(1, 1)))
+        sx.fit_constrained(_balanced, _DOMAIN, Constraint(_balance, dependent=(1, 1)))
 
 
 @pytest.mark.slow
 def test_an_implicit_fit_satisfies_its_first_equation_exactly() -> None:
+    """An implicit fit satisfies its first equation exactly."""
+
     def residual(x: jax.Array, y: jax.Array) -> jax.Array:
         return jnp.stack([y[0] + y[1] - x[0], y[0] - y[1] ** 3 - x[1]])
 
@@ -115,12 +127,12 @@ def test_an_implicit_fit_satisfies_its_first_equation_exactly() -> None:
     domain = sx.box([0.0, -0.5], [1.0, 0.5])
     inner = sx.InverseMap(unknown_domain=sx.box([-2.0, -2.0], [2.0, 2.0]))
     form = sx.ChebyshevPolynomial(degree=3)
-    method = sx.Completed(method=inner, constraint=sx.Constraint(first_equation, dependent=(0,)))
+    method = sx.Completed(method=inner, constraint=Constraint(first_equation, dependent=(0,)))
     surrogate = sx.fit_implicit(residual, domain, method, form, samples=256)
     plain = sx.fit_implicit(residual, domain, inner, form, samples=256)
-    assert isinstance(surrogate, sx.CompletedSurrogate)
+    assert isinstance(surrogate, CompletedSurrogate)
     points = domain.sample_unit(jax.random.uniform(jax.random.key(5), (32, 2)))
-    left = sx.constraint_residuals(surrogate, method.constraint, points)
+    left = constraint_residuals(surrogate, method.constraint, points)
     assert float(jnp.max(left)) < 1e-5
     # The full residual stays about as small as the inner method leaves it.
     assert float(surrogate.report.value_mean) < 2.0 * float(plain.report.value_mean)
@@ -128,8 +140,9 @@ def test_an_implicit_fit_satisfies_its_first_equation_exactly() -> None:
 
 @pytest.mark.slow
 def test_a_given_step_count_overrides_the_detected_one() -> None:
+    """A given step count overrides the detected one."""
     domain = sx.box([0.5, 0.3], [2.0, 1.2])
-    constraint = sx.Constraint(_circle, dependent=(1,), steps=4)
+    constraint = Constraint(_circle, dependent=(1,), steps=4)
     completed = sx.fit_constrained(
         _on_a_circle, domain, constraint, sx.ChebyshevPolynomial(degree=3), samples=128
     )
@@ -137,8 +150,13 @@ def test_a_given_step_count_overrides_the_detected_one() -> None:
     detected = sx.fit_constrained(
         _on_a_circle,
         domain,
-        sx.Constraint(_circle, dependent=(1,)),
+        Constraint(_circle, dependent=(1,)),
         sx.ChebyshevPolynomial(degree=3),
         samples=128,
     )
     assert detected.steps == 8
+
+
+def test_complete_is_the_constraint_entry_point() -> None:
+    """`complete` is the callable that satisfies constraints by construction."""
+    assert callable(complete)

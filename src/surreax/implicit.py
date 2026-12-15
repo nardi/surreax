@@ -40,10 +40,36 @@ from surreax.domain import Box, Domain, domain_from_data
 from surreax.fitted import FittedSurrogate
 from surreax.fitting import LinearModel, fit_linear, fit_linear_sobolev
 from surreax.flatten import ravel_example
-from surreax.forms import Affine, ChebyshevPolynomial
-from surreax.forms.protocol import LinearForm
+from surreax.forms import Affine, ChebyshevPolynomial, LinearForm
 from surreax.report import ErrorReport
 from surreax.sparse_solve import LinearSolver, NewtonStep
+
+__all__ = [
+    "Completed",
+    "ExactSolve",
+    "FoldReport",
+    "ImplicitSurrogate",
+    "InverseMap",
+    "LatentReport",
+    "NewtonSetup",
+    "Objective",
+    "ReducedSolve",
+    "ReducedSolver",
+    "RefinedSurrogate",
+    "Residual",
+    "autoencoder_solver",
+    "fit_data",
+    "fit_implicit",
+    "newton_setup",
+    "recommend_implicit_form",
+    "recommend_linear_solver",
+    "recommend_method",
+    "recommend_reduced_method",
+    "reduced_solver",
+    "refine",
+    "root_find",
+]
+
 
 Residual = Callable[[Float[Array, " n"], Float[Array, " m"]], Float[Array, " m"]]
 """A residual `g(x, y)`, from an input and an unknown to the residual vector."""

@@ -16,6 +16,8 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+__all__ = ["ErrorReport"]
+
 
 class ErrorReport(eqx.Module):
     """Mean and worst held-out error, by source."""

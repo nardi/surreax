@@ -15,6 +15,8 @@ import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array, Float
 
+__all__ = ["Grid"]
+
 
 def _axis_weights(coordinate: Float[Array, ""], nodes: int) -> Float[Array, " nodes"]:
     """Linear interpolation weights along one axis, for a coordinate in [-1, 1]."""

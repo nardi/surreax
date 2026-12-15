@@ -28,6 +28,9 @@ from jaxtyping import Array, ArrayLike, Float, PyTree
 from surreax.domain import Domain
 from surreax.flatten import ravel
 
+__all__ = ["polynomial_degrees"]
+
+
 Degrees = np.ndarray
 """A float array of per-element degrees, infinity where a value is not a polynomial."""
 
